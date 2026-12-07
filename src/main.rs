@@ -1,34 +1,46 @@
 mod commands;
-mod config;
+mod counting;
+mod database;
 mod tests;
 
-use poise::serenity_prelude as serenity;
-use std::env;
+use database::Store;
+use poise::{
+    Framework, FrameworkOptions,
+    serenity_prelude::{ClientBuilder, GatewayIntents},
+};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    dotenvy::dotenv()?;
-    let token = env::var("DISCORD_TOKEN")?;
-    let intents = serenity::GatewayIntents::non_privileged()
-        | serenity::GatewayIntents::GUILD_MEMBERS
-        | serenity::GatewayIntents::MESSAGE_CONTENT;
-    let framework = poise::Framework::builder()
-        .options(poise::FrameworkOptions {
-            commands: commands::cmds(),
-            event_handler: |ctx, event| {
-                Box::pin(commands::event_handler::event_handler(ctx, event))
-            },
-            ..Default::default()
-        })
+    let _ = dotenvy::dotenv();
+    let token = std::env::var("DISCORD_TOKEN")?;
+    let intents = GatewayIntents::non_privileged()
+        | GatewayIntents::GUILD_MEMBERS
+        | GatewayIntents::MESSAGE_CONTENT;
+
+    let framework_opt = FrameworkOptions {
+        commands: commands::import(),
+        event_handler: |ctx, event| Box::pin(commands::handle(ctx, event)),
+        ..Default::default()
+    };
+    let framework = Framework::builder()
+        .options(framework_opt)
         .setup(|ctx, _ready, framework| {
             Box::pin(async move {
                 poise::builtins::register_globally(ctx, &framework.options().commands).await?;
-                Ok(commands::U {})
+                Ok(commands::U {
+                    db: Store::new("hihu.db").await?,
+                })
             })
         })
         .build();
 
-    let mut client = serenity::ClientBuilder::new(token, intents)
+    println!(
+        "{} v{} ({})",
+        env!("CARGO_PKG_NAME"),
+        env!("CARGO_PKG_VERSION"),
+        env!("COMMIT"),
+    );
+    let mut client = ClientBuilder::new(token, intents)
         .framework(framework)
         .await?;
     client.start().await?;

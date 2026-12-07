@@ -1,4 +1,7 @@
 .env*
-config.json
+!.env.example
+*.db*
+.open
+read.sql
 
 /target
