@@ -26,16 +26,22 @@ pub async fn counting(ctx: FrameworkContext<'_>, message: &Message) -> Result<()
         message.author.id, current_number, 1
     );
 
-    if message_u64 == current_number && message.author.id != current_author {
-        success(db, message).await?;
-        message.react(&ctx.serenity_context.http(), '✅').await?;
-    } else if message_u64 != current_number {
+    let correct_message = message_u64 == current_number;
+    let correct_author = message.author.id != current_author; 
+
+    if !correct_message {
         reset(db, guild_id).await?;
         message.channel_id.say(cache_http, warn_wrong_num).await?;
-    } else if message.author.id == current_author {
+        return Ok(());
+    }
+    if !correct_author {
         reset(db, guild_id).await?;
         message.channel_id.say(cache_http, warn_same_author).await?;
+        return Ok(());
     }
+    
+    success(db, message).await?;
+    message.react(&ctx.serenity_context.http(), '✅').await?;
 
     Ok(())
 }
