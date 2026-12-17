@@ -1,5 +1,3 @@
-//! for checking if counting goes right
-
 use crate::{commands::FrameworkContext, database::Store};
 use anyhow::Result;
 use serenity::{
@@ -39,7 +37,7 @@ pub async fn counting(ctx: FrameworkContext<'_>, message: &Message) -> Result<()
         return Ok(());
     }
     
-    success(db, message).await?;
+    success(db, message, guild_id).await?;
 
     Ok(())
 }
