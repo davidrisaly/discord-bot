@@ -7,7 +7,6 @@ use serenity::{
     model::{channel::Message, id::GuildId},
 };
 
-#[allow(unused)]
 pub async fn counting(ctx: FrameworkContext<'_>, message: &Message) -> Result<()> {
     let db = &ctx.user_data.db;
     let cache_http = &ctx.serenity_context.http();
@@ -41,18 +40,17 @@ pub async fn counting(ctx: FrameworkContext<'_>, message: &Message) -> Result<()
     }
     
     success(db, message).await?;
-    message.react(&ctx.serenity_context.http(), '✅').await?;
 
     Ok(())
 }
 
-async fn success(db: &Store, message: &Message) -> Result<()> {
-    let guild_id = message.guild_id.expect("Can't retrieve guild's id");
+async fn success(db: &Store, message: &Message, guild_id: GuildId) -> Result<()> {
     let current_number = db.get_current_number(guild_id).await?;
 
-    db.set_current_number(current_number + 1, guild_id).await?;
-    db.set_current_author(message.author.id.into(), guild_id)
-        .await?;
+    db.set_current_number(current_number + 1, guild_id).await?;  db.set_current_author(message.author.id.into(), guild_id).await?;
+
+    message.react(cache_http, '✅').await?;
+
     Ok(())
 }
 
