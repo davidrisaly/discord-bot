@@ -7,8 +7,8 @@ And yeah, i planned (and also expected) this bot runs in a guild and small amoun
 Support for multi guild and many user handling will be there soon (if school don't go crazy).
 
 ## Features
-- welcome/goodbye message (implemented)
+- greeter (implemented)
 - counting (implemented)
-- moderation
 - leveling
+- moderation
 - economy
